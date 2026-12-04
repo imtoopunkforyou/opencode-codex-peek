@@ -51,7 +51,7 @@
     "markdownlint-cli2": "0.24.2",
     "prettier": "3.10.2",
     "solid-js": "2.0.4",
-    "typescript": "6.0.3",
+    "typescript": "7.0.2",
     "typescript-eslint": "8.74.0"
   },
   "dependencies": {
