@@ -85,6 +85,17 @@ await test('recognizes explicit empty quota groups', () => {
   );
 });
 
+await test('recognizes a named additional quota without a rate limit', () => {
+  assert.deepEqual(
+    parseLimits({
+      additional_rate_limits: [
+        { limit_name: 'Extra', metered_feature: 'extra' },
+      ],
+    }),
+    [],
+  );
+});
+
 await test('rejects payloads with no recognized quota data', () => {
   for (const input of [
     false,
@@ -92,6 +103,7 @@ await test('rejects payloads with no recognized quota data', () => {
     { rate_limit: false },
     { rate_limit: { error: 'unexpected response' } },
     { rate_limit: { primary_window: false }, additional_rate_limits: [] },
+    { additional_rate_limits: [{}] },
   ]) {
     assert.equal(parseLimits(input), undefined);
   }

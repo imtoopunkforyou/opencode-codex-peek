@@ -115,13 +115,13 @@ function isEmptyGroup(input: Record<string, unknown>): boolean {
  */
 function parseAdditional(input: unknown): ParsedWindows {
   if (!isObject(input)) return;
-  const name = input['limit_name'];
-  const feature = input['metered_feature'];
-  if (typeof name === 'string' && name.trim() !== '')
-    return parseGroup(input['rate_limit'], name);
-  if (typeof feature === 'string' && feature.trim() !== '')
-    return parseGroup(input['rate_limit'], feature);
-  return parseGroup(input['rate_limit']);
+  const rateLimit = input['rate_limit'];
+  for (const label of [input['limit_name'], input['metered_feature']]) {
+    if (typeof label === 'string' && label.trim() !== '') {
+      return rateLimit === undefined ? [] : parseGroup(rateLimit, label);
+    }
+  }
+  return parseGroup(rateLimit);
 }
 
 /**
