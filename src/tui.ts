@@ -96,7 +96,7 @@ export default Plugin.define({
         {
           id: 'codex-peek.limits',
           title: 'Show Codex subscription limits',
-          slash: { name: 'codex-peek' },
+          slash: { name: 'codex-peek', aliases: ['peek'] },
           palette: true,
           /**
            * Fetch and display the current limits on demand.
