@@ -105,6 +105,19 @@ await test('preserves an exhausted main quota even without any main windows', ()
   );
 });
 
+await test('preserves main quota exhaustion alongside a weekly window with capacity', () => {
+  /**
+   * @type {unknown}
+   */
+  const input = JSON.parse(
+    '{"rate_limit":{"allowed":false,"limit_reached":true,"primary_window":null,"secondary_window":{"used_percent":10,"limit_window_seconds":604800}}}',
+  );
+  assert.deepEqual(parseLimits(input), [
+    { limitReached: true, group: 'Main quota' },
+    { durationSeconds: 604800, remainingPercent: 90 },
+  ]);
+});
+
 await test('recognizes explicit empty quota groups', () => {
   assert.deepEqual(parseLimits({ plan_type: 'free' }), []);
   assert.deepEqual(

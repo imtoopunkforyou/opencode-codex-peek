@@ -87,22 +87,20 @@ function parseGroup(input: unknown, group?: string): ParsedWindows {
     ...parseWindow(primary, group),
     ...parseWindow(secondary, group),
   ];
-  return windows.length > 0
-    ? windows
-    : parseGroupWithoutWindows(input, group ?? 'Main quota');
+  if (input['limit_reached'] === true) {
+    return [{ limitReached: true, group: group ?? 'Main quota' }, ...windows];
+  }
+  return windows.length > 0 ? windows : parseGroupWithoutWindows(input);
 }
 
 /**
- * Retain an explicit exhaustion status even when no windows can be displayed.
+ * Recognize an empty group when no windows can be displayed.
  * @param input - The group to check.
- * @param group - The name to display for the group.
- * @returns The exhaustion status, an empty group, or undefined for malformed data.
+ * @returns An empty group, or undefined for malformed data.
  */
 function parseGroupWithoutWindows(
   input: Record<string, unknown>,
-  group: string,
 ): ParsedWindows {
-  if (input['limit_reached'] === true) return [{ limitReached: true, group }];
   const hasWindowFields =
     Object.hasOwn(input, 'primary_window') ||
     Object.hasOwn(input, 'secondary_window');
