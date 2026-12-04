@@ -1,0 +1,10 @@
+---
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: '/'
+    schedule:
+      interval: cron
+      cronjob: '0 8 * * 1'
+      timezone: UTC
+    open-pull-requests-limit: 10
