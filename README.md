@@ -31,8 +31,10 @@ opencode plugin add opencode-codex-peek@latest
 
 ## Usage
 
-Run `/peek` (alias for `/codex-peek`) in the OpenCode TUI to open the limits
+Run `/codex-peek` or alias `/peek` in the OpenCode TUI to open the limits
 dialog.
+
+![Codex Peek usage in OpenCode](.github/badge/usage.gif)
 
 ## Contributing
 
