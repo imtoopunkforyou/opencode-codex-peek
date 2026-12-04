@@ -1,3 +1,4 @@
+import { glob } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 import { URL } from 'node:url';
 
@@ -15,3 +16,12 @@ registerHooks({
     return nextResolve(specifier, context);
   },
 });
+
+// Native coverage omits untouched modules, so load every runtime source file.
+const sources = glob('**/*.ts', {
+  cwd: new URL(source),
+  exclude: ['**/*.d.ts'],
+});
+for await (const path of sources) {
+  await import(new URL(path, source).href);
+}

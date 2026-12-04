@@ -1,21 +1,16 @@
-# Dependencies and build output
 node_modules/
 dist/
 coverage/
 *.tsbuildinfo
 
-# npm and ESLint caches
 .npm/
 .eslintcache
 
-# Logs and Node diagnostic reports
 *.log
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
-# Local secrets
 .env
 .env.*
 !.env.example
 
-# Local plans
 docs/

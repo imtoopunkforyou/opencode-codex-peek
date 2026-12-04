@@ -32,7 +32,7 @@
     "format": "prettier . --write",
     "lint": "npm run typecheck && npm run lint:code && npm run format:check && npm run lint:deps && npm run lint:spell && npm run lint:markdown",
     "check": "npm run lint && npm test && npm run build",
-    "test": "node --test \"tests/**/*.test.mjs\""
+    "test": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \"tests/**/*.test.mjs\""
   },
   "devDependencies": {
     "@cspell/dict-ru_ru": "2.3.4",
@@ -44,7 +44,6 @@
     "eslint-config-prettier": "10.1.9",
     "eslint-import-resolver-typescript": "4.4.6",
     "eslint-plugin-import-x": "4.19.0",
-    "eslint-plugin-jsdoc": "65.7.0",
     "eslint-plugin-security": "4.2.1",
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-unicorn": "80.0.0",

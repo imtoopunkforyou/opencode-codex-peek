@@ -18,8 +18,9 @@ const { default: plugin } = await import('../src/tui.js');
 
 /**
 @param {Success | { type: string }} response
+@param {{ defaultLocation?: boolean, error?: unknown }} [settings]
 */
-async function setup(response) {
+async function setup(response, settings = {}) {
   /**
   @type {Layer | undefined}
   */
@@ -31,7 +32,8 @@ async function setup(response) {
   const messages = [];
   const location = { directory: '/test/project' };
   const context = {
-    location,
+    location: settings.defaultLocation === true ? undefined : location,
+    data: { location: { default: () => location } },
     get client() {
       requests += 1;
       return {
@@ -42,6 +44,7 @@ async function setup(response) {
           limits(input, options) {
             assert.deepEqual(input, {});
             assert.equal(options.location, location);
+            if ('error' in settings) throw settings.error;
             if (options.signal?.aborted === true) {
               return Promise.reject(new Error('Transport cancelled'));
             }
@@ -79,9 +82,21 @@ async function setup(response) {
   await plugin.setup(context);
   assert.equal(requests, 0);
   assert.equal(messages.length, 0);
-  return async () => {
+  assert.ok(layer !== undefined);
+  assert.ok(layer.commands !== undefined);
+  assert.equal(layer.commands.length, 1);
+  const registered = layer.commands[0];
+  assert.ok(registered !== undefined);
+  assert.equal(registered.id, 'codex-peek.limits');
+  assert.equal(registered.palette, true);
+  assert.ok(registered.slash !== undefined);
+  assert.equal(registered.slash.name, 'codex-peek');
+  assert.deepEqual(registered.slash.aliases, ['peek']);
+  return async (name = 'codex-peek') => {
     const command = layer?.commands?.find(
-      (item) => item.slash?.name === 'codex-peek',
+      (item) =>
+        item.slash?.name === name ||
+        item.slash?.aliases?.includes(name) === true,
     );
     if (command === undefined)
       assert.fail('Expected a registered slash command');
@@ -90,6 +105,18 @@ async function setup(response) {
     assert.equal(messages.length, 1);
     return messages[0] ?? assert.fail('Expected a dialog message');
   };
+}
+
+for (const name of ['codex-peek', 'peek']) {
+  await test(`${name} displays an empty response with one request and dialog`, async () => {
+    const invoke = await setup({ windows: [] });
+    assert.equal(await invoke(name), 'Codex reported no subscription windows.');
+  });
+
+  await test(`${name} displays a safe error with one request and dialog`, async () => {
+    const invoke = await setup({ type: 'unavailable' });
+    assert.match(await invoke(name), /unavailable/iu);
+  });
 }
 
 await test('displays one line per window, 0% remaining and local reset times', async () => {
@@ -105,6 +132,35 @@ await test('displays one line per window, 0% remaining and local reset times', a
   assert.equal(lines.length, 2);
   assert.match(lines[0] ?? '', /5h.*72%.*Dec 4, 2026.*08:00.*GMT-5/u);
   assert.match(lines[1] ?? '', /Extra.*7d.*0%.*reset time unknown/u);
+});
+
+await test('formats minute and second windows at the default location', async () => {
+  const invoke = await setup(
+    {
+      windows: [
+        { durationSeconds: 120, remainingPercent: 50 },
+        { durationSeconds: 90, remainingPercent: 25 },
+      ],
+    },
+    { defaultLocation: true },
+  );
+  assert.equal(
+    await invoke(),
+    '2m — 50% remaining · reset time unknown\n90s — 25% remaining · reset time unknown',
+  );
+});
+
+await test('sanitizes arbitrary transport errors', async () => {
+  for (const error of [
+    'test-secret-marker',
+    JSON.parse('null'),
+    new Error('test-secret-marker'),
+  ]) {
+    const invoke = await setup({ windows: [] }, { error });
+    const message = await invoke();
+    assert.match(message, /unavailable/iu);
+    assert.doesNotMatch(message, /test-secret-marker/u);
+  }
 });
 
 await test('distinguishes an empty response from exhaustion', async () => {

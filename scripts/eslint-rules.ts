@@ -1,3 +1,33 @@
+import type { Rule } from 'eslint';
+
+const lineDirective = /^\s*eslint-disable-(?:next-)?line(?:\s|$)/u;
+const blockDirective =
+  /^\s*(?:globals?|exported|eslint|eslint-env|eslint-enable|eslint-disable|eslint-disable-line|eslint-disable-next-line)(?:\s|$)/u;
+
+export const disallowComments: Rule.RuleModule = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: { forbidden: 'Comments are forbidden' },
+  },
+  create(context) {
+    return {
+      Program() {
+        for (const comment of context.sourceCode.getAllComments()) {
+          const directive =
+            comment.type === 'Line' ? lineDirective : blockDirective;
+          if (
+            ['Line', 'Block'].includes(comment.type) &&
+            !directive.test(comment.value)
+          ) {
+            context.report({ node: comment, messageId: 'forbidden' });
+          }
+        }
+      },
+    };
+  },
+};
+
 const declarations = ':matches(FunctionDeclaration, ClassDeclaration)';
 const functionVariable =
   'VariableDeclarator[init.type=/^(ArrowFunctionExpression|FunctionExpression)$/]';
@@ -9,10 +39,7 @@ const members = [
   `Program > ExportNamedDeclaration > VariableDeclaration > ${functionVariable}`,
 ].join(', ');
 
-/**
- * @type {import('eslint').Rule.RuleModule}
- */
-export const maxModuleMembers = {
+export const maxModuleMembers: Rule.RuleModule = {
   meta: {
     type: 'suggestion',
     docs: { description: 'Limit top-level functions and classes to 20.' },

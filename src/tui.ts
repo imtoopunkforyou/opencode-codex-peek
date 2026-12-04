@@ -12,11 +12,6 @@ const percentFormat = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 
-/**
- * Display the actual window duration in the largest exact unit.
- * @param seconds - The quota window length.
- * @returns A short duration label.
- */
 function formatDuration(seconds: number): string {
   if (seconds % SECONDS_PER_DAY === 0)
     return `${String(seconds / SECONDS_PER_DAY)}d`;
@@ -27,11 +22,6 @@ function formatDuration(seconds: number): string {
   return `${String(seconds)}s`;
 }
 
-/**
- * Format a quota, retaining the group and the local reset time.
- * @param window - The subscription window or exhaustion status to display.
- * @returns A line of dialog text.
- */
 function formatWindow(window: Limit): string {
   if ('limitReached' in window) return `${window.group} exhausted`;
   const group = window.group === undefined ? '' : `${window.group}: `;
@@ -53,22 +43,12 @@ function formatWindow(window: Limit): string {
   return `${group}${formatDuration(window.durationSeconds)} — ${remaining}% remaining · ${reset}`;
 }
 
-/**
- * Only display known messages; transport errors can contain arbitrary text.
- * @param error - The RPC or transport error.
- * @returns Safe dialog text.
- */
 function errorMessage(error: unknown): string {
   return typeof error !== 'object' || error === null || !('type' in error)
     ? limitErrors.unavailable
     : (errorMessages.get(error.type) ?? limitErrors.unavailable);
 }
 
-/**
- * Get limits at the current location without modifying a chat.
- * @param context - The active TUI context.
- * @returns The subscription limit summary or an explanation of the failure.
- */
 async function getMessage(context: Plugin.Context): Promise<string> {
   const location = context.location ?? context.data.location.default();
   try {
@@ -85,10 +65,6 @@ async function getMessage(context: Plugin.Context): Promise<string> {
 
 export default Plugin.define({
   id: 'codex-peek.tui',
-  /**
-   * Register the slash command for the lifetime of the plugin.
-   * @param context - The TUI plugin context.
-   */
   setup(context): void {
     context.keymap.layer(() => ({
       mode: 'global',
@@ -96,11 +72,8 @@ export default Plugin.define({
         {
           id: 'codex-peek.limits',
           title: 'Show Codex subscription limits',
-          slash: { name: 'codex-peek' },
+          slash: { name: 'codex-peek', aliases: ['peek'] },
           palette: true,
-          /**
-           * Fetch and display the current limits on demand.
-           */
           run: async (): Promise<void> => {
             const message = await getMessage(context);
             await context.ui.dialog.alert({
