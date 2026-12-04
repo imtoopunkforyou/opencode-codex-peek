@@ -88,6 +88,8 @@ for (const comment of [
   '// eslint configuration explanation\n',
   '/* eslint-disablement explanation */\n',
   '// global limit\n',
+  '/* exportedLimit explanation */\n',
+  '// exported sharedLimit\n',
 ]) {
   await it(`rejects directive-like prose: ${comment.trim()}`, async () => {
     const [result] = await eslint.lintText(comment + code, {
@@ -101,6 +103,28 @@ for (const comment of [
     );
   });
 }
+
+await it('allows exported directives used by no-unused-vars in scripts', async () => {
+  const scripts = new ESLint({
+    overrideConfig: {
+      languageOptions: { sourceType: 'script' },
+      rules: { 'no-unused-vars': 'error' },
+    },
+  });
+  const [result] = await scripts.lintText(
+    '/* exported sharedLimit */\nvar sharedLimit = 100;\n',
+    { filePath: 'scripts/example.js' },
+  );
+  assert.deepEqual(result?.messages, []);
+
+  const [unused] = await scripts.lintText('var sharedLimit = 100;\n', {
+    filePath: 'scripts/example.js',
+  });
+  assert.ok(unused !== undefined);
+  assert.ok(
+    unused.messages.some((message) => message.ruleId === 'no-unused-vars'),
+  );
+});
 
 for (const input of [
   '/* global externalLimit: readonly */\n',

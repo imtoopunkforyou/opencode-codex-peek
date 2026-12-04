@@ -22,8 +22,8 @@
   `.js` relative import paths and keep direct dependency versions pinned
   exactly.
 - Do not add code comments outside `tests/`. ESLint rejects them in `.ts`,
-  `.js`, `.mjs` and `.cjs` files, except for ESLint/global directives and
-  shebangs.
+  `.js`, `.mjs` and `.cjs` files, except for ESLint/global/exported directives
+  and shebangs.
 - Comments in CI workflows are allowed; keep version comments beside actions
   pinned to commit hashes.
 - Use `npm run format` or `npm run lint:fix` explicitly to apply fixes, then

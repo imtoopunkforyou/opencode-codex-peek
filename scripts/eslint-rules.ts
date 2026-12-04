@@ -2,7 +2,7 @@ import type { Rule } from 'eslint';
 
 const lineDirective = /^\s*eslint-disable-(?:next-)?line(?:\s|$)/u;
 const blockDirective =
-  /^\s*(?:globals?|eslint|eslint-env|eslint-enable|eslint-disable|eslint-disable-line|eslint-disable-next-line)(?:\s|$)/u;
+  /^\s*(?:globals?|exported|eslint|eslint-env|eslint-enable|eslint-disable|eslint-disable-line|eslint-disable-next-line)(?:\s|$)/u;
 
 export const disallowComments: Rule.RuleModule = {
   meta: {
