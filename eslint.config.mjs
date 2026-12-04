@@ -157,12 +157,5 @@ export default defineConfig(
       'sonarjs/no-duplicate-string': 'off',
     },
   },
-  {
-    files: ['src/index.ts'],
-    rules: {
-      // Remove when the scaffold gains its first real implementation.
-      'unicorn/no-empty-file': 'off',
-    },
-  },
   prettier,
 );

@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import process from 'node:process';
+import test from 'node:test';
+
+import './source-loader.mjs';
+
+const { default: plugin } = await import('../src/tui.js');
+
+/**
+@typedef {Parameters<typeof plugin.setup>[0]} Context
+*/
+/**
+@typedef {ReturnType<Parameters<Context['keymap']['layer']>[0]>} Layer
+*/
+/**
+@typedef {{ windows: readonly import('../src/limits.js').LimitWindow[] }} Success
+*/
+
+/**
+@param {Success | { type: string }} response
+*/
+async function setup(response) {
+  /**
+  @type {Layer | undefined}
+  */
+  let layer;
+  let requests = 0;
+  /**
+  @type {string[]}
+  */
+  const messages = [];
+  const location = { directory: '/test/project' };
+  const context = {
+    location,
+    get client() {
+      requests += 1;
+      return {
+        rpc: () => ({
+          /**
+          @param {unknown} input @param {{ location: typeof location, signal?: AbortSignal }} options
+          */
+          limits(input, options) {
+            assert.deepEqual(input, {});
+            assert.equal(options.location, location);
+            if (options.signal?.aborted === true) {
+              return Promise.reject(new Error('Transport cancelled'));
+            }
+            return 'type' in response
+              ? Promise.reject(
+                  Object.assign(new Error('test transport error'), response),
+                )
+              : Promise.resolve(response);
+          },
+        }),
+      };
+    },
+    keymap: {
+      /**
+      @param {() => Layer} factory
+      */
+      layer(factory) {
+        layer = factory();
+      },
+    },
+    ui: {
+      dialog: {
+        /**
+        @param {{ title: string, message: string }} dialog
+        */
+        alert(dialog) {
+          assert.equal(dialog.title, 'Codex subscription limits');
+          messages.push(dialog.message);
+          return Promise.resolve();
+        },
+      },
+    },
+  };
+  // @ts-expect-error The fake supplies only the client, location, keymap and dialog.
+  await plugin.setup(context);
+  assert.equal(requests, 0);
+  assert.equal(messages.length, 0);
+  return async () => {
+    const command = layer?.commands?.find(
+      (item) => item.slash?.name === 'codex-peek',
+    );
+    if (command === undefined)
+      assert.fail('Expected a registered slash command');
+    await command.run();
+    assert.equal(requests, 1);
+    assert.equal(messages.length, 1);
+    return messages[0] ?? assert.fail('Expected a dialog message');
+  };
+}
+
+await test('displays one line per window, 0% remaining and local reset times', async () => {
+  process.env['TZ'] = 'Etc/GMT+5';
+  const invoke = await setup({
+    windows: [
+      { durationSeconds: 18000, remainingPercent: 72, resetAt: 1796389200000 },
+      { durationSeconds: 604800, remainingPercent: 0, group: 'Extra' },
+    ],
+  });
+  const message = await invoke();
+  const lines = message.split('\n');
+  assert.equal(lines.length, 2);
+  assert.match(lines[0] ?? '', /5h.*72%.*Dec 4, 2026.*08:00.*GMT-5/u);
+  assert.match(lines[1] ?? '', /Extra.*7d.*0%.*reset time unknown/u);
+});
+
+await test('distinguishes an empty response from exhaustion', async () => {
+  const invoke = await setup({ windows: [] });
+  const message = await invoke();
+  assert.match(message, /no .*windows/iu);
+  assert.doesNotMatch(message, /0%/u);
+});
+
+await test('bounds an unresponsive OpenCode transport', async (context) => {
+  context.mock.method(globalThis.AbortSignal, 'timeout', () =>
+    globalThis.AbortSignal.abort(),
+  );
+  const invoke = await setup({ windows: [] });
+  assert.match(await invoke(), /unavailable/iu);
+});
+
+for (const [type, wording] of /** @type {const} */ ([
+  ['noSubscription', /\/connect/u],
+  ['unsupportedLogin', /https:\/\/chatgpt\.com\/settings\/usage/u],
+  ['signInRequired', /reconnect/iu],
+  ['unavailable', /unavailable/iu],
+  ['rpc.internal', /unavailable/iu],
+])) {
+  await test(`shows an actionable message for ${type}`, async () => {
+    const invoke = await setup({ type });
+    assert.match(await invoke(), wording);
+  });
+}

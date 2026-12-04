@@ -4,6 +4,10 @@
   "private": true,
   "description": "Codex subscription limits at a glance.",
   "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./tui": "./dist/tui.js"
+  },
   "engines": {
     "node": ">=26.14.0 <27",
     "npm": "11.21.3"
@@ -40,7 +44,12 @@
     "knip": "6.51.1",
     "markdownlint-cli2": "0.24.2",
     "prettier": "3.10.2",
+    "solid-js": "1.9.17",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0"
+  },
+  "dependencies": {
+    "@opencode/plugin": "2.4.4",
+    "effect": "4.1.0"
   }
 }
