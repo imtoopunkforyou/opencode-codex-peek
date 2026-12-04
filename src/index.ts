@@ -56,7 +56,8 @@ async function requestUsage(
   });
   if (!response.ok) return await reportHttpError(response, call);
   const input: unknown = await response.json();
-  return { windows: parseLimits(input) };
+  const windows = parseLimits(input);
+  return windows === undefined ? unavailable(call) : { windows };
 }
 
 /**
@@ -108,12 +109,7 @@ async function loadOAuthLimits(
   call: Call,
   signal: AbortSignal,
 ): Promise<LimitsResult> {
-  let credential: Credential;
-  try {
-    credential = await connection.resolve(selected);
-  } catch {
-    return signInRequired(call);
-  }
+  const credential = await connection.resolve(selected);
   signal.throwIfAborted();
   if (credential?.type !== 'oauth') return signInRequired(call);
   if (

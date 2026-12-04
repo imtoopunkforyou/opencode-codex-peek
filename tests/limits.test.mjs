@@ -37,8 +37,23 @@ await test('preserves additional groups, even when durations match', () => {
           rate_limit: { primary_window: shortWindow },
         },
       ],
-    }).map((window) => window.group),
+    })?.map((window) => window.group),
     [undefined, 'Extra'],
+  );
+});
+
+await test('keeps the exhausted code review quota separate from the weekly quota', () => {
+  assert.deepEqual(
+    parseLimits({
+      rate_limit: {
+        secondary_window: { ...exhaustedWindow, used_percent: 0 },
+      },
+      code_review_rate_limit: { primary_window: exhaustedWindow },
+    }),
+    [
+      { durationSeconds: 604800, remainingPercent: 100 },
+      { durationSeconds: 604800, remainingPercent: 0, group: 'Code review' },
+    ],
   );
 });
 
@@ -54,11 +69,30 @@ await test('keeps a valid window alongside an invalid one', () => {
   );
 });
 
-await test('does not mistake missing or malformed windows for exhaustion', () => {
+await test('recognizes explicit empty quota groups', () => {
+  assert.deepEqual(parseLimits({ plan_type: 'free' }), []);
   assert.deepEqual(
     parseLimits({ additional_rate_limits: [], credits: {} }),
     [],
   );
-  assert.deepEqual(parseLimits({ rate_limit: { primary_window: false } }), []);
-  assert.deepEqual(parseLimits(false), []);
+  assert.deepEqual(
+    parseLimits(
+      JSON.parse(
+        '{"rate_limit":{"primary_window":null},"code_review_rate_limit":null}',
+      ),
+    ),
+    [],
+  );
+});
+
+await test('rejects payloads with no recognized quota data', () => {
+  for (const input of [
+    false,
+    { error: 'unexpected response' },
+    { rate_limit: false },
+    { rate_limit: { error: 'unexpected response' } },
+    { rate_limit: { primary_window: false }, additional_rate_limits: [] },
+  ]) {
+    assert.equal(parseLimits(input), undefined);
+  }
 });

@@ -164,6 +164,38 @@ for (const [status, type] of /** @type {const} */ ([
   });
 }
 
+await test('a failed OAuth refresh is unavailable and makes no usage request', async (context) => {
+  const fetch = context.mock.method(globalThis, 'fetch', () =>
+    assert.fail('unexpected request'),
+  );
+  const rpc = await setup(connection('chatgpt-browser'), () =>
+    Promise.reject(new Error(`Network failure: ${secret}`)),
+  );
+  const result = await rpc.call();
+  assert.ok('type' in result);
+  assert.equal(result.type, 'unavailable');
+  assert.doesNotMatch(JSON.stringify(result), /test-secret-marker/u);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+await test('a successful HTTP status with an unrecognized body is unavailable', async (context) => {
+  context.mock.method(globalThis, 'fetch', () =>
+    Promise.resolve(globalThis.Response.json({ error: 'unexpected response' })),
+  );
+  const rpc = await setup(connection('chatgpt-browser'));
+  const result = await rpc.call();
+  assert.ok('type' in result);
+  assert.equal(result.type, 'unavailable');
+});
+
+await test('a recognized payload with no windows still succeeds', async (context) => {
+  context.mock.method(globalThis, 'fetch', () =>
+    Promise.resolve(new globalThis.Response('{"rate_limit":null}')),
+  );
+  const rpc = await setup(connection('chatgpt-browser'));
+  assert.deepEqual(await rpc.call(), { windows: [] });
+});
+
 await test('uses a deadline and forwards RPC cancellation to fetch', async (context) => {
   const deadline = new globalThis.AbortController();
   const rpcAbort = new globalThis.AbortController();
