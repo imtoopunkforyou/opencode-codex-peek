@@ -62,8 +62,7 @@ dist/           Generated JavaScript (not committed)
 | `npm run format`        | Explicitly apply formatting                              |
 | `npm run lint:fix`      | Explicitly apply available ESLint fixes; review the diff |
 
-All project tools are local npm development dependencies. There is no Makefile,
-Python tooling or required global linter installation.
+All project tools are local npm development dependencies.
 
 ## Strictness
 
@@ -96,10 +95,6 @@ handwritten source or documentation. TypeScript checks our code against the
 OpenCode SDK declarations but skips checking the declarations themselves: the
 published SDK declarations require host-only types and have errors under exact
 optional type checking.
-
-This is not a literal port of every Python style rule: Python-specific checks
-and WPS Jones scores have no direct equivalent here. Numeric separator
-enforcement and dotenv linting are deliberately excluded.
 
 ## CI
 
