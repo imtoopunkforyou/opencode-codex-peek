@@ -1,9 +1,16 @@
 {
   "name": "opencode-codex-peek",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Codex subscription limits at a glance.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imtoopunkforyou/opencode-codex-peek.git"
+  },
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": "./dist/index.js",
     "./tui": "./dist/tui.js"
