@@ -1,6 +1,27 @@
 # opencode-codex-peek
 
-Codex subscription limits at a glance.
+Run `/codex-peek` in OpenCode 2.4.4 to check your Codex subscription limits. The
+command opens a dialog and works before the first chat message.
+
+## Installation
+
+In this repository, run `npm ci` and `npm run build`. In the project where you
+use OpenCode, add the absolute path of this repository to `opencode.json`:
+
+```json
+{
+  "plugins": ["/absolute/path/to/opencode-codex-peek"]
+}
+```
+
+With **Sign in with ChatGPT**, `/codex-peek` shows a link to
+[ChatGPT → Usage](https://chatgpt.com/settings/usage). You can keep your current
+connection.
+
+If you already use **Codex browser (legacy)** or **Codex device code (legacy)**,
+the dialog shows the remaining percentage and local reset time for each window.
+This uses the same usage endpoint as the Codex client, which is not a stable
+public API.
 
 ## Development
 
@@ -12,14 +33,14 @@ npm ci
 ```
 
 ```sh
-npm run check # Run every check, tooling test and production build
+npm run check # Run every check, test and production build
 ```
 
 ## Project structure
 
 ```text
 src/            TypeScript source code
-tests/          Local ESLint rule tests using Node's built-in test runner
+tests/          Plugin and local ESLint rule tests using Node's test runner
 scripts/        The local ESLint module-size rule
 dist/           Generated JavaScript (not committed)
 ```
@@ -36,13 +57,12 @@ dist/           Generated JavaScript (not committed)
 | `npm run lint:spell`    | English and Russian spelling                             |
 | `npm run lint:markdown` | Markdown structure, including README and docs            |
 | `npm run format:check`  | Check formatting without writing changes                 |
-| `npm test`              | Test the local ESLint module-size rule                   |
+| `npm test`              | Test the plugin and the local ESLint module-size rule    |
 | `npm run build`         | Compile only `src/` into `dist/`                         |
 | `npm run format`        | Explicitly apply formatting                              |
 | `npm run lint:fix`      | Explicitly apply available ESLint fixes; review the diff |
 
-All project tools are local npm development dependencies. There is no Makefile,
-Python tooling or required global linter installation.
+All project tools are local npm development dependencies.
 
 ## Strictness
 
@@ -71,13 +91,10 @@ Python tooling or required global linter installation.
   least 10 characters and must suppress a real error.
 
 Generated files, dependencies and local working artifacts are excluded, not
-handwritten source or documentation. The empty `src/index.ts` has one temporary
-empty-file exception; remove it when implementing the project.
-
-This is not a literal port of every Python style rule: Python-specific checks
-and WPS Jones scores have no direct equivalent here. Numeric separator
-enforcement and dotenv linting are deliberately excluded. The 9 tests currently
-verify our local ESLint rule, not third-party tools or application behavior.
+handwritten source or documentation. TypeScript checks our code against the
+OpenCode SDK declarations but skips checking the declarations themselves: the
+published SDK declarations require host-only types and have errors under exact
+optional type checking.
 
 ## CI
 

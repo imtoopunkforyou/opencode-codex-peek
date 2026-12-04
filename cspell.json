@@ -11,21 +11,5 @@
     ".superpowers",
     "package-lock.json"
   ],
-  "words": [
-    "codex",
-    "opencode",
-    "typecheck",
-    "tseslint",
-    "sonarjs",
-    "jsdoc",
-    "deptry",
-    "pymarkdown",
-    "ruff",
-    "wemake",
-    "imtoopunkforyou",
-    "curlifier",
-    "pyproject",
-    "mypy",
-    "codespell"
-  ]
+  "words": ["codex", "keymap", "opencode", "typecheck", "sonarjs", "jsdoc"]
 }

@@ -19,8 +19,8 @@
 - Fix violations rather than disabling rules. A necessary suppression must name
   its rule and explain why; never add blanket directory exclusions.
 - Keep direct dependencies pinned exactly, including tooling.
-- There is no application implementation yet. Do not invent functions to satisfy
-  linters or describe tooling tests as application coverage.
+- Do not invent functions to satisfy linters or describe tooling tests as
+  application coverage.
 
 ## Verification
 

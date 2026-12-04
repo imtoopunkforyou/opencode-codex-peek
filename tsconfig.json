@@ -21,7 +21,8 @@
     "forceConsistentCasingInFileNames": true,
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
-    "skipLibCheck": false
+    // OpenCode 2.4.4's declarations require host types and have exact-optional errors.
+    "skipLibCheck": true
   },
   "include": [
     "src/**/*.ts",
