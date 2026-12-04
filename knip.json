@@ -4,7 +4,7 @@
   "project": [
     "src/**/*.ts!",
     "tests/**/*.{ts,mjs}",
-    "scripts/**/*.mjs",
+    "scripts/**/*.{ts,mjs}",
     "*.mjs"
   ]
 }

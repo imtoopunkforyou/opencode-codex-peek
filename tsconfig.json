@@ -7,6 +7,7 @@
     "allowJs": true,
     "checkJs": true,
     "noEmit": true,
+    "rewriteRelativeImportExtensions": true,
     "strict": true,
     "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": true,
@@ -21,14 +22,13 @@
     "forceConsistentCasingInFileNames": true,
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
-    // OpenCode 2.4.4's declarations require host types and have exact-optional errors.
     "skipLibCheck": true
   },
   "include": [
     "src/**/*.ts",
     "tests/**/*.mjs",
     "tests/**/*.ts",
-    "scripts/**/*.mjs",
+    "scripts/**/*.ts",
     "*.mjs"
   ]
 }

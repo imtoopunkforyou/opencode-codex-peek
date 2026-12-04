@@ -14,8 +14,10 @@
 - Use ESM with `.js` relative import paths in TypeScript source.
 - Preserve strict type-aware rules. Prefer narrowing `unknown` over `any` or
   assertions, and await promises.
-- Add explicit source function return types and useful JSDoc; use inference for
-  local values and contextually typed callbacks.
+- Add explicit source function return types; use inference for local values and
+  contextually typed callbacks.
+- Do not add code comments outside `tests/`. ESLint enforces this for TypeScript
+  and JavaScript; the plugin permits ESLint/global directives.
 - Fix violations rather than disabling rules. A necessary suppression must name
   its rule and explain why; never add blanket directory exclusions.
 - Keep direct dependencies pinned exactly, including tooling.

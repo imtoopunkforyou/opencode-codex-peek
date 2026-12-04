@@ -21,6 +21,8 @@
 - Keep application TypeScript in `src/` and tests in `tests/`. Use ESM with
   `.js` relative import paths and keep direct dependency versions pinned
   exactly.
+- Do not add code comments outside `tests/`. ESLint rejects them in TypeScript
+  and JavaScript, except for the plugin's built-in ESLint/global directives.
 - Use `npm run format` or `npm run lint:fix` explicitly to apply fixes, then
   review the changes. Regular checks do not modify files.
 

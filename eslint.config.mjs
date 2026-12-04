@@ -4,13 +4,13 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import { importX } from 'eslint-plugin-import-x';
-import { configs as jsdocConfigs } from 'eslint-plugin-jsdoc';
+import noComments from 'eslint-plugin-no-comments';
 import security from 'eslint-plugin-security';
 import { configs as sonarConfigs } from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import { configs as tsConfigs } from 'typescript-eslint';
 
-import { maxModuleMembers } from './scripts/eslint-rules.mjs';
+import { maxModuleMembers } from './scripts/eslint-rules.ts';
 
 export default defineConfig(
   globalIgnores(['dist/**', 'coverage/**', '.superpowers/**']),
@@ -113,15 +113,11 @@ export default defineConfig(
       'no-var': 'error',
       eqeqeq: ['error', 'always'],
       'no-empty': ['error', { allowEmptyCatch: false }],
-      // Numeric separator enforcement was explicitly excluded by the user.
       'unicorn/numeric-separators-style': 'off',
-      // Keep conventional JSDoc formatting for TypeScript and editor tooling.
-      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
     },
   },
   {
     files: ['src/**/*.ts'],
-    extends: [jsdocConfigs['flat/recommended-typescript-error']],
     rules: {
       '@typescript-eslint/explicit-function-return-type': 'error',
       '@typescript-eslint/explicit-module-boundary-types': 'error',
@@ -138,24 +134,28 @@ export default defineConfig(
         { selector: 'default', format: ['camelCase'] },
         { selector: 'variable', format: ['camelCase', 'UPPER_CASE'] },
         { selector: 'typeLike', format: ['PascalCase'] },
-        // eslint-disable-next-line unicorn/no-null -- The rule schema requires null for external property names.
-        { selector: 'property', modifiers: ['requiresQuotes'], format: null },
+        { selector: 'property', modifiers: ['requiresQuotes'], format: [] },
       ],
       'import-x/no-extraneous-dependencies': [
         'error',
         { devDependencies: false },
       ],
-      'jsdoc/require-description': 'error',
     },
   },
   {
     files: ['tests/**/*.{ts,mjs}'],
     rules: {
-      // Test fixtures contain intentionally invalid code and large case tables.
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
       'max-lines-per-function': 'off',
       'max-statements': 'off',
       'sonarjs/no-duplicate-string': 'off',
     },
+  },
+  {
+    files: ['**/*.{ts,mjs}'],
+    ignores: ['tests/**'],
+    plugins: { 'no-comments': noComments },
+    rules: { 'no-comments/disallowComments': 'error' },
   },
   prettier,
 );

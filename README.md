@@ -16,8 +16,8 @@
 <!-- markdownlint-enable MD033 -->
 
 Displays your [OpenAI subscription limits](https://chatgpt.com/settings/usage)
-within the [OpenCode](https://opencode.ai/) workspace window — like `/status` in Codex CLI, focused on
-subscription limits.
+within the [OpenCode](https://opencode.ai/) workspace window — like `/status` in
+Codex CLI, focused on subscription limits.
 
 ## Installation
 

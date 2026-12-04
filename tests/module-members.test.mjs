@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { RuleTester } from 'eslint';
 import { parser } from 'typescript-eslint';
 
-import { maxModuleMembers } from '../scripts/eslint-rules.mjs';
+import { maxModuleMembers } from '../scripts/eslint-rules.ts';
 
 RuleTester.describe = describe;
 RuleTester.it = it;

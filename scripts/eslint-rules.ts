@@ -1,3 +1,5 @@
+import type { Rule } from 'eslint';
+
 const declarations = ':matches(FunctionDeclaration, ClassDeclaration)';
 const functionVariable =
   'VariableDeclarator[init.type=/^(ArrowFunctionExpression|FunctionExpression)$/]';
@@ -9,10 +11,7 @@ const members = [
   `Program > ExportNamedDeclaration > VariableDeclaration > ${functionVariable}`,
 ].join(', ');
 
-/**
- * @type {import('eslint').Rule.RuleModule}
- */
-export const maxModuleMembers = {
+export const maxModuleMembers: Rule.RuleModule = {
   meta: {
     type: 'suggestion',
     docs: { description: 'Limit top-level functions and classes to 20.' },
