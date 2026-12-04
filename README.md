@@ -36,3 +36,12 @@ Run `/codex-peek` in the OpenCode TUI to open the limits dialog.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[OCCPEEK](https://github.com/imtoopunkforyou/opencode-codex-peek) is released
+under the MIT License. See the bundled
+[LICENSE](https://github.com/imtoopunkforyou/opencode-codex-peek/blob/main/LICENSE)
+file for details.
+
+The logo was created using [Font Meme](https://fontmeme.com/graffiti-creator/).

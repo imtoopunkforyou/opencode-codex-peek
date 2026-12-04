@@ -11,5 +11,13 @@
     ".superpowers",
     "package-lock.json"
   ],
-  "words": ["codex", "keymap", "opencode", "typecheck", "sonarjs", "jsdoc"]
+  "words": [
+    "codex",
+    "keymap",
+    "OCCPEEK",
+    "opencode",
+    "typecheck",
+    "sonarjs",
+    "jsdoc"
+  ]
 }
