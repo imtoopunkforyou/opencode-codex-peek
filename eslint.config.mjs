@@ -4,13 +4,12 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import { importX } from 'eslint-plugin-import-x';
-import noComments from 'eslint-plugin-no-comments';
 import security from 'eslint-plugin-security';
 import { configs as sonarConfigs } from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import { configs as tsConfigs } from 'typescript-eslint';
 
-import { maxModuleMembers } from './scripts/eslint-rules.ts';
+import { disallowComments, maxModuleMembers } from './scripts/eslint-rules.ts';
 
 export default defineConfig(
   globalIgnores(['dist/**', 'coverage/**', '.superpowers/**']),
@@ -152,9 +151,9 @@ export default defineConfig(
     },
   },
   {
-    files: ['**/*.{ts,mjs}'],
+    files: ['**/*.{ts,js,mjs,cjs}'],
     ignores: ['tests/**'],
-    plugins: { 'no-comments': noComments },
+    plugins: { 'no-comments': { rules: { disallowComments } } },
     rules: { 'no-comments/disallowComments': 'error' },
   },
   prettier,
