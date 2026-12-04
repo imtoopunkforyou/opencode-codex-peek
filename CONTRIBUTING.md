@@ -23,6 +23,8 @@
   exactly.
 - Do not add code comments outside `tests/`. ESLint rejects them in TypeScript
   and JavaScript, except for the plugin's built-in ESLint/global directives.
+- Comments in CI workflows are allowed; keep version comments beside actions
+  pinned to commit hashes.
 - Use `npm run format` or `npm run lint:fix` explicitly to apply fixes, then
   review the changes. Regular checks do not modify files.
 

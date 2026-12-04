@@ -18,6 +18,8 @@
   contextually typed callbacks.
 - Do not add code comments outside `tests/`. ESLint enforces this for TypeScript
   and JavaScript; the plugin permits ESLint/global directives.
+- Comments in CI workflows (`.github/workflows/`) are allowed. Keep version
+  comments beside actions pinned to commit hashes.
 - Fix violations rather than disabling rules. A necessary suppression must name
   its rule and explain why; never add blanket directory exclusions.
 - Keep direct dependencies pinned exactly, including tooling.
