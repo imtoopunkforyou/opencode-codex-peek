@@ -5,14 +5,22 @@ command opens a dialog and works before the first chat message.
 
 ## Installation
 
-In this repository, run `npm ci` and `npm run build`. In the project where you
-use OpenCode, add the absolute path of this repository to `opencode.json`:
+Requires **OpenCode 2.4.4**. In the project where you use OpenCode, add the npm
+package to `plugins` in `opencode.json`, keeping any existing entries:
 
 ```json
 {
-  "plugins": ["/absolute/path/to/opencode-codex-peek"]
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["opencode-codex-peek@0.1.0"]
 }
 ```
+
+One entry loads both the server and terminal UI parts of the plugin. No local
+clone or build is needed when using the published package.
+
+## Usage
+
+Run `/codex-peek` in the OpenCode terminal UI to open the limits dialog.
 
 With **Sign in with ChatGPT**, `/codex-peek` shows a link to
 [ChatGPT → Usage](https://chatgpt.com/settings/usage). You can keep your current
@@ -34,6 +42,16 @@ npm ci
 
 ```sh
 npm run check # Run every check, test and production build
+```
+
+To try your local build, replace the npm package entry in your project's
+`opencode.json` with the absolute path to this repository:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["/absolute/path/to/opencode-codex-peek"]
+}
 ```
 
 ## Project structure
