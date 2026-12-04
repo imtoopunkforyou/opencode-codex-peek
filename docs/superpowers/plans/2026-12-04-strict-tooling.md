@@ -6,6 +6,11 @@
 **Status:** Implemented. Clean installation and full local acceptance checks
 pass.
 
+**Follow-up:** At the user's request, the 25 third-party tooling tests were
+removed after initial acceptance. The 9 tests of our local ESLint rule remain.
+All static checks and the build remain part of `npm run check`. The completed
+tasks below describe the original implementation and its initial verification.
+
 **Goal:** Provide strict, reproducible static checks and GitHub CI comparable to
 the user's `price-hunter` project, adapted to TypeScript.
 

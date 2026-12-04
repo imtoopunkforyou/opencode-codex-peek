@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: package-lock.json
       - name: Install locked dependencies
         run: npm ci
-      - name: Test tooling rules
+      - name: Test the local ESLint rule
         run: npm test
       - name: Build
         run: npm run build

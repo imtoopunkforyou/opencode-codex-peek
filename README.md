@@ -19,7 +19,7 @@ npm run check # Run every check, tooling test and production build
 
 ```text
 src/            TypeScript source code
-tests/          Tooling tests using Node's built-in test runner
+tests/          Local ESLint rule tests using Node's built-in test runner
 scripts/        The local ESLint module-size rule
 dist/           Generated JavaScript (not committed)
 ```
@@ -36,7 +36,7 @@ dist/           Generated JavaScript (not committed)
 | `npm run lint:spell`    | English and Russian spelling                             |
 | `npm run lint:markdown` | Markdown structure, including README and docs            |
 | `npm run format:check`  | Check formatting without writing changes                 |
-| `npm test`              | Test the tooling against valid and invalid examples      |
+| `npm test`              | Test the local ESLint module-size rule                   |
 | `npm run build`         | Compile only `src/` into `dist/`                         |
 | `npm run format`        | Explicitly apply formatting                              |
 | `npm run lint:fix`      | Explicitly apply available ESLint fixes; review the diff |
@@ -72,14 +72,12 @@ Python tooling or required global linter installation.
 
 Generated files, dependencies and local working artifacts are excluded, not
 handwritten source or documentation. The empty `src/index.ts` has one temporary
-empty-file exception; remove it when implementing the project. The filesystem
-test uses controlled temporary paths and has a documented exception only for the
-corresponding security review rule.
+empty-file exception; remove it when implementing the project.
 
 This is not a literal port of every Python style rule: Python-specific checks
 and WPS Jones scores have no direct equivalent here. Numeric separator
-enforcement and dotenv linting are deliberately excluded. The tests currently
-verify the tooling, not application behavior.
+enforcement and dotenv linting are deliberately excluded. The 9 tests currently
+verify our local ESLint rule, not third-party tools or application behavior.
 
 ## CI
 
