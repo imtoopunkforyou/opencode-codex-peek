@@ -90,6 +90,21 @@ await test('keeps a valid window alongside an invalid one', () => {
   );
 });
 
+await test('preserves an exhausted main quota even without any main windows', () => {
+  assert.deepEqual(
+    parseLimits({
+      rate_limit: { allowed: false, limit_reached: true },
+      code_review_rate_limit: {
+        primary_window: { ...exhaustedWindow, used_percent: 0 },
+      },
+    }),
+    [
+      { limitReached: true, group: 'Main quota' },
+      { durationSeconds: 604800, remainingPercent: 100, group: 'Code review' },
+    ],
+  );
+});
+
 await test('recognizes explicit empty quota groups', () => {
   assert.deepEqual(parseLimits({ plan_type: 'free' }), []);
   assert.deepEqual(

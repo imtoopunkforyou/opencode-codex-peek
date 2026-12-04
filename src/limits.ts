@@ -1,11 +1,13 @@
-export interface LimitWindow {
+interface LimitWindow {
   durationSeconds: number;
   remainingPercent: number;
   resetAt?: number;
   group?: string;
 }
 
-type ParsedWindows = LimitWindow[] | undefined;
+export type Limit = LimitWindow | { limitReached: true; group: string };
+
+type ParsedWindows = Limit[] | undefined;
 
 const FULL_PERCENT = 100;
 const MILLISECONDS_PER_SECOND = 1000;
@@ -74,7 +76,7 @@ function parseWindow(input: unknown, group?: string): LimitWindow[] {
  * Read primary and secondary windows without assuming their durations.
  * @param input - The group containing the windows.
  * @param group - The name of an additional quota group, if present.
- * @returns The valid windows, or undefined if the group is unrecognized.
+ * @returns The valid windows, known exhaustion, or undefined for an unrecognized group.
  */
 function parseGroup(input: unknown, group?: string): ParsedWindows {
   if (input === null) return [];
@@ -85,27 +87,33 @@ function parseGroup(input: unknown, group?: string): ParsedWindows {
     ...parseWindow(primary, group),
     ...parseWindow(secondary, group),
   ];
-  if (windows.length > 0) return windows;
-  return isEmptyGroup(input) ? windows : undefined;
+  return windows.length > 0
+    ? windows
+    : parseGroupWithoutWindows(input, group ?? 'Main quota');
 }
 
 /**
- * Recognize a limit group whose windows are absent or explicitly null.
+ * Retain an explicit exhaustion status even when no windows can be displayed.
  * @param input - The group to check.
- * @returns Whether the group explicitly describes no windows.
+ * @param group - The name to display for the group.
+ * @returns The exhaustion status, an empty group, or undefined for malformed data.
  */
-function isEmptyGroup(input: Record<string, unknown>): boolean {
-  const hasLimitFields =
+function parseGroupWithoutWindows(
+  input: Record<string, unknown>,
+  group: string,
+): ParsedWindows {
+  if (input['limit_reached'] === true) return [{ limitReached: true, group }];
+  const hasWindowFields =
     Object.hasOwn(input, 'primary_window') ||
-    Object.hasOwn(input, 'secondary_window') ||
-    (typeof input['allowed'] === 'boolean' &&
-      typeof input['limit_reached'] === 'boolean');
-  return (
-    hasLimitFields &&
-    [input['primary_window'], input['secondary_window']].every(
-      (window) => window === null || window === undefined,
-    )
+    Object.hasOwn(input, 'secondary_window');
+  const hasStatus = [input['allowed'], input['limit_reached']].every(
+    (flag) => typeof flag === 'boolean',
   );
+  const hasNoWindows = [
+    input['primary_window'],
+    input['secondary_window'],
+  ].every((window) => window === null || window === undefined);
+  return hasNoWindows && (hasWindowFields || hasStatus) ? [] : undefined;
 }
 
 /**

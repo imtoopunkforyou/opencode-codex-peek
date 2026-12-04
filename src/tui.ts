@@ -1,6 +1,6 @@
 import { Plugin } from '@opencode/plugin/tui';
 
-import type { LimitWindow } from './limits.js';
+import type { Limit } from './limits.js';
 import { codexPeek, limitErrors } from './rpc.js';
 
 const SECONDS_PER_MINUTE = 60;
@@ -8,6 +8,9 @@ const SECONDS_PER_HOUR = 3600;
 const SECONDS_PER_DAY = 86400;
 const RPC_TIMEOUT_MS = 8000;
 const errorMessages = new Map<unknown, string>(Object.entries(limitErrors));
+const percentFormat = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 2,
+});
 
 /**
  * Display the actual window duration in the largest exact unit.
@@ -26,10 +29,11 @@ function formatDuration(seconds: number): string {
 
 /**
  * Format a quota, retaining the group and the local reset time.
- * @param window - The subscription window to display.
+ * @param window - The subscription window or exhaustion status to display.
  * @returns A line of dialog text.
  */
-function formatWindow(window: LimitWindow): string {
+function formatWindow(window: Limit): string {
+  if ('limitReached' in window) return `${window.group} exhausted`;
   const group = window.group === undefined ? '' : `${window.group}: `;
   const reset =
     window.resetAt === undefined
@@ -43,7 +47,10 @@ function formatWindow(window: LimitWindow): string {
           hourCycle: 'h23',
           timeZoneName: 'short',
         })}`;
-  return `${group}${formatDuration(window.durationSeconds)} — ${String(window.remainingPercent)}% remaining · ${reset}`;
+  const percent = percentFormat.format(window.remainingPercent);
+  const remaining =
+    percent === '0' && window.remainingPercent > 0 ? '<0.01' : percent;
+  return `${group}${formatDuration(window.durationSeconds)} — ${remaining}% remaining · ${reset}`;
 }
 
 /**

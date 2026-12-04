@@ -13,7 +13,7 @@ const { default: plugin } = await import('../src/tui.js');
 @typedef {ReturnType<Parameters<Context['keymap']['layer']>[0]>} Layer
 */
 /**
-@typedef {{ windows: readonly import('../src/limits.js').LimitWindow[] }} Success
+@typedef {{ windows: readonly import('../src/limits.js').Limit[] }} Success
 */
 
 /**
@@ -112,6 +112,32 @@ await test('distinguishes an empty response from exhaustion', async () => {
   const message = await invoke();
   assert.match(message, /no .*windows/iu);
   assert.doesNotMatch(message, /0%/u);
+});
+
+await test('shows the exhausted main quota next to available code review usage', async () => {
+  const invoke = await setup({
+    windows: [
+      { limitReached: true, group: 'Main quota' },
+      { durationSeconds: 604800, remainingPercent: 100, group: 'Code review' },
+    ],
+  });
+  assert.match(
+    await invoke(),
+    /^Main quota exhausted\nCode review: 7d.*100% remaining/u,
+  );
+});
+
+await test('formats fractional percentages without subtraction artifacts', async () => {
+  const invoke = await setup({
+    windows: [
+      { durationSeconds: 18000, remainingPercent: 100 - 99.9 },
+      { durationSeconds: 604800, remainingPercent: 0.001 },
+    ],
+  });
+  assert.match(
+    await invoke(),
+    /5h.* 0\.1% remaining.*\n7d.* <0\.01% remaining/u,
+  );
 });
 
 await test('bounds an unresponsive OpenCode transport', async (context) => {

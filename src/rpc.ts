@@ -8,8 +8,13 @@ const window = Schema.Struct({
   resetAt: Schema.optionalKey(Schema.Finite),
   group: Schema.optionalKey(Schema.String),
 });
+const exhausted = Schema.Struct({
+  limitReached: Schema.Literal(true),
+  group: Schema.String,
+});
+const limit = Schema.Union([window, exhausted]);
 const output = Schema.toStandardSchemaV1(
-  Schema.Struct({ windows: Schema.Array(window) }),
+  Schema.Struct({ windows: Schema.Array(limit) }),
 );
 
 export const limitErrors = {
