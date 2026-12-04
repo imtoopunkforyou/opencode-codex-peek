@@ -121,7 +121,7 @@ function parseAdditional(input: unknown): ParsedWindows {
       return rateLimit === undefined ? [] : parseGroup(rateLimit, label);
     }
   }
-  return parseGroup(rateLimit);
+  return parseGroup(rateLimit, 'Additional quota');
 }
 
 /**

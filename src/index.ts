@@ -61,7 +61,7 @@ async function requestUsage(
 }
 
 /**
- * Discard failed response bodies and distinguish rejected authorization.
+ * Discard failed response bodies and distinguish sign-in from denied access.
  * @param response - The unsuccessful endpoint response.
  * @param call - The RPC invocation.
  * @returns A sanitized error matching the status.
@@ -71,8 +71,9 @@ async function reportHttpError(
   call: Call,
 ): Promise<LimitsResult> {
   await response.body?.cancel();
-  return response.status === UNAUTHORIZED || response.status === FORBIDDEN
-    ? signInRequired(call)
+  if (response.status === UNAUTHORIZED) return signInRequired(call);
+  return response.status === FORBIDDEN
+    ? call.error('accessDenied', limitErrors.accessDenied, {})
     : unavailable(call);
 }
 

@@ -126,6 +126,7 @@ for (const [type, wording] of /** @type {const} */ ([
   ['noSubscription', /\/connect/u],
   ['unsupportedLogin', /https:\/\/chatgpt\.com\/settings\/usage/u],
   ['signInRequired', /reconnect/iu],
+  ['accessDenied', /access to codex usage was denied/iu],
   ['unavailable', /unavailable/iu],
   ['rpc.internal', /unavailable/iu],
 ])) {

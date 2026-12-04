@@ -148,7 +148,7 @@ await test('resolves the current account for every request and only returns wind
 
 for (const [status, type] of /** @type {const} */ ([
   [401, 'signInRequired'],
-  [403, 'signInRequired'],
+  [403, 'accessDenied'],
   [429, 'unavailable'],
   [503, 'unavailable'],
 ])) {

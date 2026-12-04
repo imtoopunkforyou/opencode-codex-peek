@@ -17,6 +17,7 @@ export const limitErrors = {
   unsupportedLogin:
     'This login does not expose Codex limits in OpenCode.\nView your usage in ChatGPT:\nhttps://chatgpt.com/settings/usage',
   signInRequired: 'Reconnect Codex in OpenCode with /connect.',
+  accessDenied: 'Access to Codex usage was denied.',
   unavailable: 'Codex usage is temporarily unavailable.',
 };
 
@@ -30,6 +31,7 @@ export const codexPeek = Rpc.define({
         noSubscription: empty,
         unsupportedLogin: empty,
         signInRequired: empty,
+        accessDenied: empty,
         unavailable: empty,
       },
     },

@@ -42,6 +42,27 @@ await test('preserves additional groups, even when durations match', () => {
   );
 });
 
+await test('labels an unnamed additional quota separately from the main quota', () => {
+  assert.deepEqual(
+    parseLimits({
+      rate_limit: {
+        secondary_window: { ...exhaustedWindow, used_percent: 0 },
+      },
+      additional_rate_limits: [
+        { limit_name: ' ', rate_limit: { primary_window: exhaustedWindow } },
+      ],
+    }),
+    [
+      { durationSeconds: 604800, remainingPercent: 100 },
+      {
+        durationSeconds: 604800,
+        remainingPercent: 0,
+        group: 'Additional quota',
+      },
+    ],
+  );
+});
+
 await test('keeps the exhausted code review quota separate from the weekly quota', () => {
   assert.deepEqual(
     parseLimits({
