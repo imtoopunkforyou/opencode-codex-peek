@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   tests:
-    name: Tests and build
+    name: Tests, 100% coverage and build
     if:
       github.event_name != 'pull_request' || github.event.pull_request.draft ==
       false
@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: package-lock.json
       - name: Install locked dependencies
         run: npm ci
-      - name: Test the plugin and local ESLint rule
+      - name: Test and enforce 100% application coverage
         run: npm test
       - name: Build
         run: npm run build

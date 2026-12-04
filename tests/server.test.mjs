@@ -265,3 +265,18 @@ await test('the deadline covers credential refresh and prevents a late fetch', a
   await pending;
   assert.equal(fetch.mock.callCount(), 0);
 });
+
+await test('requires sign-in when refresh no longer returns OAuth', async (context) => {
+  context.mock.method(globalThis, 'fetch', () =>
+    assert.fail('unexpected request'),
+  );
+  for (const credential of [undefined, connection('key')]) {
+    const rpc = await setup(connection('chatgpt-browser'), () =>
+      Promise.resolve(credential),
+    );
+    const result = await rpc.call();
+    assert.ok('type' in result);
+    assert.equal(result.type, 'signInRequired');
+    assert.doesNotMatch(JSON.stringify(result), /test-secret-marker/u);
+  }
+});

@@ -157,3 +157,70 @@ await test('rejects payloads with no recognized quota data', () => {
     assert.equal(parseLimits(input), undefined);
   }
 });
+
+await test('rejects invalid window durations and percentages', () => {
+  for (const duration of ['60', 0, -1, 1.5, Infinity]) {
+    assert.equal(
+      parseLimits({
+        rate_limit: {
+          primary_window: { ...shortWindow, limit_window_seconds: duration },
+        },
+      }),
+      undefined,
+    );
+  }
+  for (const used of ['0', -1, 101, NaN]) {
+    assert.equal(
+      parseLimits({
+        rate_limit: { primary_window: { ...shortWindow, used_percent: used } },
+      }),
+      undefined,
+    );
+  }
+});
+
+await test('omits invalid reset timestamps without dropping the window', () => {
+  for (const reset of ['soon', 0, -1, NaN, Infinity]) {
+    assert.deepEqual(
+      parseLimits({
+        rate_limit: { primary_window: { ...shortWindow, reset_at: reset } },
+      }),
+      [{ durationSeconds: 18000, remainingPercent: 72 }],
+    );
+  }
+});
+
+await test('recognizes empty status and additional quota groups', () => {
+  assert.deepEqual(
+    parseLimits({ rate_limit: { allowed: true, limit_reached: false } }),
+    [],
+  );
+  assert.deepEqual(
+    parseLimits(JSON.parse('{"additional_rate_limits":null}')),
+    [],
+  );
+  assert.deepEqual(
+    parseLimits({ rate_limit: { secondary_window: undefined } }),
+    [],
+  );
+});
+
+await test('preserves metered feature names and additional exhaustion', () => {
+  assert.deepEqual(
+    parseLimits({
+      additional_rate_limits: [
+        {
+          metered_feature: 'Extra',
+          rate_limit: { limit_reached: true, primary_window: exhaustedWindow },
+        },
+        false,
+      ],
+    }),
+    [
+      { limitReached: true, group: 'Extra' },
+      { durationSeconds: 604800, remainingPercent: 0, group: 'Extra' },
+    ],
+  );
+  assert.equal(parseLimits({ additional_rate_limits: false }), undefined);
+  assert.equal(parseLimits({ additional_rate_limits: [false] }), undefined);
+});

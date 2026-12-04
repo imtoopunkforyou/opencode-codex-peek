@@ -1,6 +1,7 @@
 # opencode-codex-peek
 
-Displays your [OpenAI subscription limits](https://chatgpt.com/settings/usage) within the OpenCode workspace window.
+Displays your [OpenAI subscription limits](https://chatgpt.com/settings/usage)
+within the OpenCode workspace window.
 
 ## Installation
 

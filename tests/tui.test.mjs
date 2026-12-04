@@ -18,8 +18,9 @@ const { default: plugin } = await import('../src/tui.js');
 
 /**
 @param {Success | { type: string }} response
+@param {{ defaultLocation?: boolean, error?: unknown }} [settings]
 */
-async function setup(response) {
+async function setup(response, settings = {}) {
   /**
   @type {Layer | undefined}
   */
@@ -31,7 +32,8 @@ async function setup(response) {
   const messages = [];
   const location = { directory: '/test/project' };
   const context = {
-    location,
+    location: settings.defaultLocation === true ? undefined : location,
+    data: { location: { default: () => location } },
     get client() {
       requests += 1;
       return {
@@ -42,6 +44,7 @@ async function setup(response) {
           limits(input, options) {
             assert.deepEqual(input, {});
             assert.equal(options.location, location);
+            if ('error' in settings) throw settings.error;
             if (options.signal?.aborted === true) {
               return Promise.reject(new Error('Transport cancelled'));
             }
@@ -105,6 +108,35 @@ await test('displays one line per window, 0% remaining and local reset times', a
   assert.equal(lines.length, 2);
   assert.match(lines[0] ?? '', /5h.*72%.*Dec 4, 2026.*08:00.*GMT-5/u);
   assert.match(lines[1] ?? '', /Extra.*7d.*0%.*reset time unknown/u);
+});
+
+await test('formats minute and second windows at the default location', async () => {
+  const invoke = await setup(
+    {
+      windows: [
+        { durationSeconds: 120, remainingPercent: 50 },
+        { durationSeconds: 90, remainingPercent: 25 },
+      ],
+    },
+    { defaultLocation: true },
+  );
+  assert.equal(
+    await invoke(),
+    '2m — 50% remaining · reset time unknown\n90s — 25% remaining · reset time unknown',
+  );
+});
+
+await test('sanitizes arbitrary transport errors', async () => {
+  for (const error of [
+    'test-secret-marker',
+    JSON.parse('null'),
+    new Error('test-secret-marker'),
+  ]) {
+    const invoke = await setup({ windows: [] }, { error });
+    const message = await invoke();
+    assert.match(message, /unavailable/iu);
+    assert.doesNotMatch(message, /test-secret-marker/u);
+  }
 });
 
 await test('distinguishes an empty response from exhaustion', async () => {

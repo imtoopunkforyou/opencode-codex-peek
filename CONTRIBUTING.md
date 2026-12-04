@@ -15,7 +15,8 @@
 - Use **Node.js 26.14.0** (see `.node-version`) and **npm 11.21.3**. Install
   dependencies with `npm ci`.
 - Follow our coding style. You can run `npm run lint` to check your code.
-- To run the tests, type `npm test`.
+- To run the tests, type `npm test`. Application code in `src/` must have 100%
+  line, branch and function coverage; this is also enforced in CI.
 - To run all checks, tests and the production build, type `npm run check`.
 - Keep application TypeScript in `src/` and tests in `tests/`. Use ESM with
   `.js` relative import paths and keep direct dependency versions pinned
