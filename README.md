@@ -32,7 +32,7 @@ opencode plugin add opencode-codex-peek@latest
 ## Usage
 
 Run `/codex-peek` or alias `/peek` in the OpenCode TUI to open the limits
-dialog.
+dialog. Each progress bar shows the remaining quota.
 
 With **Sign in with ChatGPT**, the dialog shows only a link to ChatGPT Usage;
 percentages and reset times are available with **Codex browser (legacy)** or

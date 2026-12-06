@@ -107,19 +107,44 @@ async function setup(response, settings = {}) {
   };
 }
 
+for (const [remainingPercent, bar, percent] of /** @type {const} */ ([
+  [0, '[░░░░░░░░░░░░░░░░░░░░]', '0'],
+  [50, '[██████████░░░░░░░░░░]', '50'],
+  [72, '[██████████████░░░░░░]', '72'],
+  [81, '[████████████████░░░░]', '81'],
+  [100, '[████████████████████]', '100'],
+  [0.1, '[░░░░░░░░░░░░░░░░░░░░]', '0.1'],
+  [0.001, '[░░░░░░░░░░░░░░░░░░░░]', '<0.01'],
+  [99.9, '[████████████████████]', '99.9'],
+])) {
+  await test(`displays a remaining quota bar for ${String(remainingPercent)}%`, async () => {
+    const invoke = await setup({
+      windows: [{ durationSeconds: 604800, remainingPercent }],
+    });
+    assert.equal(
+      await invoke(),
+      `7d — ${bar} ${percent}% remaining\nreset time unknown`,
+    );
+  });
+}
+
 for (const name of ['codex-peek', 'peek']) {
   await test(`${name} displays an empty response with one request and dialog`, async () => {
     const invoke = await setup({ windows: [] });
-    assert.equal(await invoke(name), 'Codex reported no subscription windows.');
+    const message = await invoke(name);
+    assert.equal(message, 'Codex reported no subscription windows.');
+    assert.doesNotMatch(message, /\[/u);
   });
 
   await test(`${name} displays a safe error with one request and dialog`, async () => {
     const invoke = await setup({ type: 'unavailable' });
-    assert.match(await invoke(name), /unavailable/iu);
+    const message = await invoke(name);
+    assert.match(message, /unavailable/iu);
+    assert.doesNotMatch(message, /\[/u);
   });
 }
 
-await test('displays one line per window, 0% remaining and local reset times', async () => {
+await test('displays two lines per window, 0% remaining and local reset times', async () => {
   process.env['TZ'] = 'Etc/GMT+5';
   const invoke = await setup({
     windows: [
@@ -129,9 +154,11 @@ await test('displays one line per window, 0% remaining and local reset times', a
   });
   const message = await invoke();
   const lines = message.split('\n');
-  assert.equal(lines.length, 2);
-  assert.match(lines[0] ?? '', /5h.*72%.*Dec 4, 2026.*08:00.*GMT-5/u);
-  assert.match(lines[1] ?? '', /Extra.*7d.*0%.*reset time unknown/u);
+  assert.equal(lines.length, 4);
+  assert.equal(lines[0], '5h — [██████████████░░░░░░] 72% remaining');
+  assert.match(lines[1] ?? '', /^resets Dec 4, 2026.*08:00.*GMT-5/u);
+  assert.equal(lines[2], 'Extra: 7d — [░░░░░░░░░░░░░░░░░░░░] 0% remaining');
+  assert.equal(lines[3], 'reset time unknown');
 });
 
 await test('formats minute and second windows at the default location', async () => {
@@ -146,7 +173,7 @@ await test('formats minute and second windows at the default location', async ()
   );
   assert.equal(
     await invoke(),
-    '2m — 50% remaining · reset time unknown\n90s — 25% remaining · reset time unknown',
+    '2m — [██████████░░░░░░░░░░] 50% remaining\nreset time unknown\n90s — [█████░░░░░░░░░░░░░░░] 25% remaining\nreset time unknown',
   );
 });
 
@@ -160,6 +187,7 @@ await test('sanitizes arbitrary transport errors', async () => {
     const message = await invoke();
     assert.match(message, /unavailable/iu);
     assert.doesNotMatch(message, /test-secret-marker/u);
+    assert.doesNotMatch(message, /\[/u);
   }
 });
 
@@ -177,9 +205,9 @@ await test('shows the exhausted main quota next to available code review usage',
       { durationSeconds: 604800, remainingPercent: 100, group: 'Code review' },
     ],
   });
-  assert.match(
+  assert.equal(
     await invoke(),
-    /^Main quota exhausted\nCode review: 7d.*100% remaining/u,
+    'Main quota exhausted\nCode review: 7d — [████████████████████] 100% remaining\nreset time unknown',
   );
 });
 
@@ -190,9 +218,9 @@ await test('formats fractional percentages without subtraction artifacts', async
       { durationSeconds: 604800, remainingPercent: 0.001 },
     ],
   });
-  assert.match(
+  assert.equal(
     await invoke(),
-    /5h.* 0\.1% remaining.*\n7d.* <0\.01% remaining/u,
+    '5h — [░░░░░░░░░░░░░░░░░░░░] 0.1% remaining\nreset time unknown\n7d — [░░░░░░░░░░░░░░░░░░░░] <0.01% remaining\nreset time unknown',
   );
 });
 
@@ -214,6 +242,8 @@ for (const [type, wording] of /** @type {const} */ ([
 ])) {
   await test(`shows an actionable message for ${type}`, async () => {
     const invoke = await setup({ type });
-    assert.match(await invoke(), wording);
+    const message = await invoke();
+    assert.match(message, wording);
+    assert.doesNotMatch(message, /\[/u);
   });
 }
