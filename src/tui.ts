@@ -47,7 +47,7 @@ function formatWindow(window: Limit): string {
   const percent = percentFormat.format(window.remainingPercent);
   const remaining =
     percent === '0' && window.remainingPercent > 0 ? '<0.01' : percent;
-  return `${group}${formatDuration(window.durationSeconds)} — ${formatProgressBar(window.remainingPercent)} ${remaining}% remaining\n  ${reset}`;
+  return `${group}${formatDuration(window.durationSeconds)} — ${formatProgressBar(window.remainingPercent)} ${remaining}% remaining\n${reset}`;
 }
 
 function errorMessage(error: unknown): string {

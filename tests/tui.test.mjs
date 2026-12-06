@@ -123,7 +123,7 @@ for (const [remainingPercent, bar, percent] of /** @type {const} */ ([
     });
     assert.equal(
       await invoke(),
-      `7d — ${bar} ${percent}% remaining\n  reset time unknown`,
+      `7d — ${bar} ${percent}% remaining\nreset time unknown`,
     );
   });
 }
@@ -156,9 +156,9 @@ await test('displays two lines per window, 0% remaining and local reset times', 
   const lines = message.split('\n');
   assert.equal(lines.length, 4);
   assert.equal(lines[0], '5h — [██████████████░░░░░░] 72% remaining');
-  assert.match(lines[1] ?? '', /^ {2}resets Dec 4, 2026.*08:00.*GMT-5/u);
+  assert.match(lines[1] ?? '', /^resets Dec 4, 2026.*08:00.*GMT-5/u);
   assert.equal(lines[2], 'Extra: 7d — [░░░░░░░░░░░░░░░░░░░░] 0% remaining');
-  assert.equal(lines[3], '  reset time unknown');
+  assert.equal(lines[3], 'reset time unknown');
 });
 
 await test('formats minute and second windows at the default location', async () => {
@@ -173,7 +173,7 @@ await test('formats minute and second windows at the default location', async ()
   );
   assert.equal(
     await invoke(),
-    '2m — [██████████░░░░░░░░░░] 50% remaining\n  reset time unknown\n90s — [█████░░░░░░░░░░░░░░░] 25% remaining\n  reset time unknown',
+    '2m — [██████████░░░░░░░░░░] 50% remaining\nreset time unknown\n90s — [█████░░░░░░░░░░░░░░░] 25% remaining\nreset time unknown',
   );
 });
 
@@ -207,7 +207,7 @@ await test('shows the exhausted main quota next to available code review usage',
   });
   assert.equal(
     await invoke(),
-    'Main quota exhausted\nCode review: 7d — [████████████████████] 100% remaining\n  reset time unknown',
+    'Main quota exhausted\nCode review: 7d — [████████████████████] 100% remaining\nreset time unknown',
   );
 });
 
@@ -220,7 +220,7 @@ await test('formats fractional percentages without subtraction artifacts', async
   });
   assert.equal(
     await invoke(),
-    '5h — [░░░░░░░░░░░░░░░░░░░░] 0.1% remaining\n  reset time unknown\n7d — [░░░░░░░░░░░░░░░░░░░░] <0.01% remaining\n  reset time unknown',
+    '5h — [░░░░░░░░░░░░░░░░░░░░] 0.1% remaining\nreset time unknown\n7d — [░░░░░░░░░░░░░░░░░░░░] <0.01% remaining\nreset time unknown',
   );
 });
 
