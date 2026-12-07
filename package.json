@@ -56,6 +56,6 @@
   },
   "dependencies": {
     "@opencode/plugin": "2.4.4",
-    "effect": "4.1.0"
+    "effect": "4.2.0"
   }
 }
