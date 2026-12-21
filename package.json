@@ -55,7 +55,7 @@
     "typescript-eslint": "8.75.0"
   },
   "dependencies": {
-    "@opencode/plugin": "2.5.1",
+    "@opencode/plugin": "2.6.3",
     "effect": "4.2.1"
   }
 }
