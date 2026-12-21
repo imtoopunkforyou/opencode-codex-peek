@@ -52,7 +52,7 @@
     "prettier": "3.10.2",
     "solid-js": "2.0.5",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.76.0"
   },
   "dependencies": {
     "@opencode/plugin": "2.5.1",
