@@ -35,7 +35,7 @@
     "test": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \"tests/**/*.test.mjs\""
   },
   "devDependencies": {
-    "@cspell/dict-ru_ru": "2.3.4",
+    "@cspell/dict-ru_ru": "2.3.6",
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
