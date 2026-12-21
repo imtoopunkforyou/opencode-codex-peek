@@ -47,7 +47,7 @@
     "eslint-plugin-security": "4.2.1",
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-unicorn": "80.0.0",
-    "knip": "6.55.0",
+    "knip": "6.56.2",
     "markdownlint-cli2": "0.25.0",
     "prettier": "3.10.2",
     "solid-js": "2.0.5",
